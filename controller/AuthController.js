@@ -19,8 +19,8 @@ const handleSignup = async (req, resp) => {
 
     const user = await UserModel.create(userObject);
     return resp.status(200).json({
-      status: "sucess",
-      message: "user create sucessfully",
+      status: "success",
+      message: "user create successfully",
       user: user,
     });
   } catch (err) {
@@ -54,8 +54,8 @@ const handleLogin = async (req, resp) => {
     })
 
     return resp.status(201).json({
-      status: "sucess",
-      message: "login sucessfully",
+      status: "success",
+      message: "login successfully",
       user: user.email
     });
 
