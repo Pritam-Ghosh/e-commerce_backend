@@ -1,4 +1,4 @@
-const {UserModel} = require("../model/UserModel")
+const { UserModel } = require("../model/UserModel")
 const dotenv = require("dotenv");
 const jwt = require('jsonwebtoken');
 const util = require("util")
@@ -6,6 +6,7 @@ const promisify = util.promisify
 const promisifyJWTSign = promisify(jwt.sign);
 const promisifyJWTverify = promisify(jwt.verify);
 const cookieParser = require('cookie-parser');
+const { sendEmail } = require("../service/EmailSender");
 
 const handleSignup = async (req, resp) => {
   try {
@@ -16,8 +17,36 @@ const handleSignup = async (req, resp) => {
         message: "please fill all the filed!",
       });
     }
-
+    const existingUser = await UserModel.findOne({
+      email: userObject.email,
+    });
+    if (existingUser) {
+      return resp.status(409).json({
+        status: "failure",
+        message: "Email already registered. Please login.",
+      });
+    }
     const user = await UserModel.create(userObject);
+
+    try {
+      await sendEmail({
+        to: user.email,
+        subject: "Welcome to ShopSphere!",
+        text: `Hello ${user.name}, welcome to ShopSphere!`,
+        template: "welcome.ejs",
+        data: {
+          name: user.name,
+          shopUrl: "https://your-shopsphere-domain.com",
+          year: new Date().getFullYear(),
+        },
+
+      })
+      console.log("Welcome email sent successfully");
+    } catch (err) {
+      console.error("Welcome email failed:", err.message);
+    }
+
+
     return resp.status(200).json({
       status: "success",
       message: "user create successfully",
@@ -93,49 +122,145 @@ const handleProfile = async (req, resp) => {
   }
 }
 
-const handleProtectedRoute = async (req, resp, next) => {
-  try {
 
-    if (!req.cookies || !req.cookies.userInfo) {
-      return resp.status(401).json({
+
+function generateOTP() {
+  return Math.floor(100000 + Math.random() * 900000);
+}
+
+const handleForgetPassword = async (req, resp) => {
+  try {
+    if (!req.body?.email) {
+      return resp.status(400).json({
         status: "failure",
-        message: "Authentication required. Please log in to access this resource."
+        message: "please enter correct email",
+
       });
     }
 
 
-    const authToken = await req.cookies.userInfo;
-    const unlockToken = await promisifyJWTverify(authToken, process.env.JWT_SECRET_KEY);
-    req.userId = unlockToken.userId
+    const user = await UserModel.findOne({
+      email: req.body.email
+    })
+
+    if (!user) {
+      return resp.status(404).json({
+        status: "failure",
+        message: "user not found",
+      });
+    }
+
+    const otp = generateOTP()
+
+    user.otp = otp
+    user.otpExpiry = Date.now() + 1000 * 60 * 10
+
+    await user.save({ validateBeforeSave: false })
+
+    await sendEmail({
+      to: user.email,
+      subject: "ShopSphere - Password Reset OTP",
+      text: `Your OTP is ${otp}. It expires in 10 minutes.`,
+      template: "otp.ejs",
+      data: {
+        name: user.name,
+        otp,
+        year: new Date().getFullYear(),
+      },
+
+    })
+
+    return resp.status(200).json({
+      status: "success",
+      message: "otp is send successfully",
+      otp: otp
+    });
 
 
 
-    next()
+
   } catch (err) {
-    return resp.status(400).json({
+    return resp.status(404).json({
       status: "failure",
       message: "internal server error",
       err: err.message
     });
   }
 }
-
 const handleResetPassword = async (req, resp) => {
   try {
-    const id = req.userId
-    const user = await UserModel.findById(id)
 
+    const { email, otp, password, confirmPassword } = req.body
 
+    if (!email || !otp || !password || !confirmPassword) {
+      return resp.status(400).json({
+        status: "failure",
+        message: "Please fill in all fields"
+      });
+    }
 
+    if (password != confirmPassword) {
+      return resp.status(400).json({
+        status: "failure",
+        message: "password and confirmPassword not match"
+      });
+    }
+
+    const user = await UserModel.findOne({ email })
     if (!user) {
       return resp.status(404).json({
         status: "failure",
-        message: "no user found"
+        message: "user not found!"
       });
     }
-    return resp.status(201).json({
+    if (!user.otp) {
+      return resp.status(404).json({
+        status: "failure",
+        message: "otp not found!"
+      });
+    }
+    if (Date.now() > new Date(user.otpExpiry).getTime()) {
+      return resp.status(401).json({
+        status: "failure",
+        message: "OTP expired. Please request a new OTP"
+      })
+    }
+
+    if (String(user.otp).trim() !== String(otp).trim()) {
+      return resp.status(400).json({
+        status: "failure",
+        message: "OTP is incorrect"
+      });
+    }
+
+
+    user.password = password
+    user.confirmPassword = confirmPassword
+    user.otp = undefined
+    user.otpExpiry = undefined
+    await user.save()
+
+
+    return resp.status(200).json({
       status: "success",
-      message: `user name: ${user.name}`
+      message: "Password reset successfully"
+    });
+
+  } catch (err) {
+    return resp.status(404).json({
+      status: "failure",
+      message: "internal server error",
+      err: err.message
+    });
+  }
+}
+const handleLogout = async (req, resp) => {
+  try {
+    resp.clearCookie("userInfo")
+    return resp.status(200).json({
+      status: "status",
+      message: "Logout Successfully",
+
     });
   } catch (err) {
     return resp.status(404).json({
@@ -145,11 +270,11 @@ const handleResetPassword = async (req, resp) => {
     });
   }
 }
-
-module.exports={
-    handleSignup,
-    handleLogin,
-    handleProfile,
-    handleProtectedRoute,
-    handleResetPassword
+module.exports = {
+  handleSignup,
+  handleLogin,
+  handleProfile,
+  handleResetPassword,
+  handleForgetPassword,
+  handleLogout
 }

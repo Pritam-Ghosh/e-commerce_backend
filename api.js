@@ -27,10 +27,13 @@ const url = `mongodb+srv://${process.env.DB_NAME}:${process.env.DB_PASSWORD}@clu
 mongoose.connect(url).then(() => console.log("-----Connected!-----"));
 
 
-const {AuthRouter} = require("./router/AuthRouter")
+const { AuthRouter } = require("./router/AuthRouter")
+const { categoryRouter } = require("./router/CategoryRouter");
+const { productRouter } = require("./router/ProductRouter");
 
-
-app.use("/api/auth",AuthRouter)
+app.use("/api/auth", AuthRouter)
+app.use("/api", categoryRouter)
+app.use("/api",productRouter)
 
 const PORT = process.env.PORT;
 app.listen(PORT, () => {

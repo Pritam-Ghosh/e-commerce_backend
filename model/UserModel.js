@@ -32,6 +32,12 @@ const schemaRules = {
     enum: ["user", "admin"],
     default: "user",
   },
+  otp:{
+    type: String
+  },
+  otpExpiry: {
+    type: Date
+  }
 };
 
 const userSchema = new mongoose.Schema(schemaRules);
