@@ -1,3 +1,4 @@
+const { CategoryModel } = require("../model/CategoryModel");
 const { ProductModel } = require("../model/ProductModel");
 
 
@@ -54,7 +55,7 @@ const handleGetProducts = async (req, resp) => {
 
 const handleGetSingleProduct = async (req, resp) => {
     try {
-const {id} = req.params
+        const { id } = req.params
         const product = await ProductModel.findById(id)
 
         if (!product) {
@@ -80,10 +81,43 @@ const {id} = req.params
     }
 };
 
+const handleGetProductsByCategory = async (req, resp) => {
+    try {
+        const { slug } = req.params
+        const category = await CategoryModel.findOne({
+            slug: slug,
+            isActive: true
+        })
+        if (!category) {
+            return resp.status(404).json({
+                status: "failure",
+                message: "Category not found",
+            });
+        }
 
+        const products = await ProductModel.find({
+            category: category._id,
+            isActive: true
+        })
+        return resp.status(200).json({
+            status: "success",
+            message: "Products fetched successfully",
+            count: products.length,
+            products: products,
+        });
+
+    } catch (err) {
+        return resp.status(500).json({
+            status: "failure",
+            message: "Internal server error",
+            err: err.message,
+        });
+    }
+}
 
 module.exports = {
     handleCreateProduct,
     handleGetProducts,
-    handleGetSingleProduct
+    handleGetSingleProduct,
+    handleGetProductsByCategory
 }

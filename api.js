@@ -16,7 +16,7 @@ const app = express();
 
 const corsConfig = {
   origin: true,
-  creadentials: true,
+  credentials: true,
 };
 
 app.use(express.json());
@@ -32,8 +32,8 @@ const { categoryRouter } = require("./router/CategoryRouter");
 const { productRouter } = require("./router/ProductRouter");
 
 app.use("/api/auth", AuthRouter)
-app.use("/api", categoryRouter)
-app.use("/api",productRouter)
+app.use("/api/categories", categoryRouter)
+app.use("/api/product",productRouter)
 
 const PORT = process.env.PORT;
 app.listen(PORT, () => {
