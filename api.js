@@ -38,7 +38,7 @@ app.use("/api/product",productRouter)
 app.use("/api/users", userRouter)
 
 
-const PORT = process.env.PORT;
+const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`localhost:${PORT}`);
 });
