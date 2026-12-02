@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-
+const bcrypt = require("bcryptjs");
 
 const schemaRules = {
   name: {
@@ -32,7 +32,7 @@ const schemaRules = {
     enum: ["user", "admin"],
     default: "user",
   },
-  otp:{
+  otp: {
     type: String
   },
   otpExpiry: {
@@ -42,13 +42,23 @@ const schemaRules = {
 
 const userSchema = new mongoose.Schema(schemaRules);
 
-userSchema.pre = ("save",  function() {
-    this.confirmPassword = undefined
-})
+// userSchema.pre("save",  function(next) {
+//     this.confirmPassword = undefined
+//     next();
+// })
 
+
+userSchema.pre("save", async function () {
+
+  if (!this.isModified("password")) return;
+
+  this.password = await bcrypt.hash(this.password, 12)
+  this.confirmPassword = undefined
+
+})
 const UserModel = mongoose.model("eUser", userSchema);
 
 
 
 
-module.exports = {UserModel}
+module.exports = { UserModel }

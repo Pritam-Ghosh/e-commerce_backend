@@ -30,20 +30,15 @@ mongoose.connect(url).then(() => console.log("-----Connected!-----"));
 const { AuthRouter } = require("./router/AuthRouter")
 const { categoryRouter } = require("./router/CategoryRouter");
 const { productRouter } = require("./router/ProductRouter");
+const { userRouter } = require("./router/UserRouter");
 
 app.use("/api/auth", AuthRouter)
 app.use("/api/categories", categoryRouter)
 app.use("/api/product",productRouter)
+app.use("/api/users", userRouter)
+
 
 const PORT = process.env.PORT;
 app.listen(PORT, () => {
   console.log(`localhost:${PORT}`);
 });
-
-// const handleLogin = async (req,resp) => {
-//     try{
-
-//     }catch(err){
-
-//     }
-// }

@@ -7,10 +7,13 @@ const promisifyJWTSign = promisify(jwt.sign);
 const promisifyJWTverify = promisify(jwt.verify);
 const cookieParser = require('cookie-parser');
 const { sendEmail } = require("../service/EmailSender");
+const bcrypt = require("bcryptjs");
+
 
 const handleSignup = async (req, resp) => {
   try {
     let userObject = req.body;
+    userObject.role = "user";
     if (userObject === null) {
       return resp.status(400).json({
         status: "failure",
@@ -68,7 +71,7 @@ const handleLogin = async (req, resp) => {
     const { email, password } = req.body
     const user = await UserModel.findOne({ email: email })
 
-    if (!user || password != user.password) {
+    if (!user || !(await bcrypt.compare(password, user.password))) {
       return resp.status(401).json({
         status: "failure",
         message: "email or password incorrect",
@@ -121,8 +124,6 @@ const handleProfile = async (req, resp) => {
     });
   }
 }
-
-
 
 function generateOTP() {
   return Math.floor(100000 + Math.random() * 900000);
@@ -270,11 +271,61 @@ const handleLogout = async (req, resp) => {
     });
   }
 }
+
+
+const handleAdminLogin = async (req, resp) => {
+  try {
+    const { email, password } = req.body;
+
+    const user = await UserModel.findOne({ email });
+
+    if (!user || !(await bcrypt.compare(password, user.password))) {
+      return resp.status(401).json({
+        status: "failure",
+        message: "Invalid email or password",
+      });
+    }
+
+
+    if (user.role !== "admin") {
+      return resp.status(403).json({
+        status: "failure",
+        message: "Access denied. Admin privileges required.",
+      });
+    }
+
+    const authToken = await promisifyJWTSign(
+      { userId: user._id },
+      process.env.JWT_SECRET_KEY
+    );
+
+    resp.cookie("userInfo", authToken, {
+      maxAge: 1000 * 60 * 60 * 24,
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+    });
+
+    return resp.status(200).json({
+      status: "success",
+      message: "Admin login successful",
+      user: user.email,
+    });
+
+  } catch (err) {
+    return resp.status(500).json({
+      status: "failure",
+      message: "Internal server error",
+      err: err.message,
+    });
+  }
+};
 module.exports = {
   handleSignup,
   handleLogin,
   handleProfile,
   handleResetPassword,
   handleForgetPassword,
-  handleLogout
+  handleLogout,
+  handleAdminLogin
 }

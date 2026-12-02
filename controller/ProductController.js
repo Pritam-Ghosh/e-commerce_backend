@@ -248,12 +248,17 @@ const handleDeleteProduct = async (req, resp) => {
         });
     }
 }
+
+
+
+
 module.exports = {
     handleCreateProduct,
     handleGetProducts,
     handleGetSingleProduct,
     handleGetProductsByCategory,
     handleDeleteProduct,
-handleUpdateProduct
+handleUpdateProduct,
+
     
 }
