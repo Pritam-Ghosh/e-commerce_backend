@@ -88,7 +88,7 @@ const handleLogin = async (req, resp) => {
     return resp.status(201).json({
       status: "success",
       message: "login successfully",
-      user: user.email
+      user: user
     });
 
   } catch (err) {
@@ -114,7 +114,12 @@ const handleProfile = async (req, resp) => {
     }
     return resp.status(201).json({
       status: "success",
-      message: `user name: ${user.name}`
+      message: `user name: ${user.name}`,
+        user: {
+    _id: user._id,
+    name: user.name,
+    email: user.email,
+  },
     });
   } catch (err) {
     return resp.status(404).json({
@@ -259,7 +264,7 @@ const handleLogout = async (req, resp) => {
   try {
     resp.clearCookie("userInfo")
     return resp.status(200).json({
-      status: "status",
+      status: "success",
       message: "Logout Successfully",
 
     });
