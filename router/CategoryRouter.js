@@ -1,5 +1,5 @@
 const express = require("express")
-const { handleGetCategories,handleCreateCategory, handleCategories } = require("../controller/CategoryController")
+const { handleGetCategories, handleCreateCategory, handleCategories, handleUpdateCategory, handleDeleteCategory } = require("../controller/CategoryController")
 
 const categoryRouter = express.Router()
 
@@ -10,4 +10,8 @@ categoryRouter
     .get("/allCategory", handleGetCategories)
 
     .get("/category/:id", handleCategories)
-    module.exports = {categoryRouter}
+
+    .patch("/category/:id", handleUpdateCategory)
+
+    .delete("/category/:id", handleDeleteCategory)
+module.exports = { categoryRouter }

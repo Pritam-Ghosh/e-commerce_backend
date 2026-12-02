@@ -55,7 +55,7 @@ const handleGetCategories = async (req, resp) => {
 
 const handleCategories = async (req, resp) => {
     try {
-const {id} = req.params
+        const { id } = req.params
         const category = await CategoryModel.findById(id)
 
         if (!category) {
@@ -81,8 +81,81 @@ const {id} = req.params
     }
 };
 
+const handleUpdateCategory = async (req, resp) => {
+    try {
+        const { id } = req.params
+        const categoryData = req.body;
+        if (!id) {
+            return resp.status(404).json({
+                status: "failure",
+                message: "no category found",
+
+            });
+        }
+        const category = await CategoryModel.findByIdAndUpdate(id, categoryData,{
+                new: true,
+                runValidators: true,
+            })
+        if (!category) {
+            return resp.status(404).json({
+                status: "failure",
+                message: "Category not found",
+            });
+        }
+
+        return resp.status(200).json({
+            status: "success",
+            message: `category name ${category.name} updated successfully`,
+
+            category: category,
+        });
+
+    } catch (err) {
+        return resp.status(500).json({
+            message: "need to fill email password",
+            err: err.message,
+        });
+    }
+};
+
+
+const handleDeleteCategory = async (req, resp) => {
+    try {
+        const { id } = req.params
+        
+        if (!id) {
+            return resp.status(404).json({
+                status: "failure",
+                message: "no category found",
+                
+            });
+        }
+        const category = await CategoryModel.findByIdAndDelete(id)
+        if (!category) {
+            return resp.status(404).json({
+                status: "failure",
+                message: "Category not found",
+            });
+        }
+        return resp.status(200).json({
+            status: "success",
+            message: `category delete ${category.name}`,
+
+            category: category,
+        });
+
+    } catch (err) {
+        return resp.status(500).json({
+            message: "need to fill email password",
+            err: err.message,
+        });
+    }
+};
+
 module.exports = {
     handleCreateCategory,
     handleGetCategories,
-    handleCategories
+    handleCategories,
+    handleUpdateCategory,
+handleDeleteCategory 
 }
