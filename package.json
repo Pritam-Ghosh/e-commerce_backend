@@ -7,6 +7,8 @@
   "type": "commonjs",
   "main": "index.js",
   "scripts": {
+    "start": "node api.js",
+    "dev": "nodemon api.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "dependencies": {
@@ -23,8 +25,11 @@
     "mongoose": "^9.13.0",
     "multer": "^2.5.0",
     "nodemailer": "^10.6.1",
-    "nodemon": "^3.1.14",
     "npm": "^11.21.3",
+    "razorpay": "^2.9.8",
     "sendgrid": "^5.2.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
   }
 }

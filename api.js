@@ -32,13 +32,14 @@ const { categoryRouter } = require("./router/CategoryRouter");
 const { productRouter } = require("./router/ProductRouter");
 const { userRouter } = require("./router/UserRouter");
 const { CartRouter } = require("./router/CartRouter");
+const { PaymentRouter } = require("./router/PaymentRouter");
 
 app.use("/api/auth", AuthRouter)
 app.use("/api/categories", categoryRouter)
 app.use("/api/product", productRouter)
 app.use("/api/users", userRouter)
 app.use("/api/cart", CartRouter);
-
+app.use("/api/payment", PaymentRouter);
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`localhost:${PORT}`);
